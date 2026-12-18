@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SWEETS</title>
+<link rel="icon" href="logo.png">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#fff;color:#111;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+  body{display:flex;align-items:center;justify-content:center}
+  .gate{display:flex;flex-direction:column;align-items:center;gap:36px;width:100%;max-width:320px;padding:24px}
+  .gate img{width:220px;height:auto;display:block}
+  form{width:100%;display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;border:1.5px solid #111;border-radius:999px;overflow:hidden;transition:border-color .2s, box-shadow .2s}
+  .row:focus-within{border-color:#111;box-shadow:0 0 0 3px #c6e21c}
+  input{flex:1;min-width:0;border:0;outline:0;padding:13px 18px;font-size:15px;background:transparent;color:#111;letter-spacing:.04em}
+  input::placeholder{color:#999;letter-spacing:0}
+  button{border:0;background:#111;color:#fff;padding:0 20px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s}
+  button:hover{background:#c6e21c;color:#111}
+  button:disabled{opacity:.5;cursor:wait}
+  .msg{min-height:18px;font-size:13px;text-align:center;color:#c0392b}
+  .shake{animation:shake .35s}
+  @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<div class="gate">
+  <img src="logo.png" alt="SWEETS">
+  <form id="f" autocomplete="off">
+    <div class="row" id="row">
+      <input id="pw" type="password" placeholder="Password" aria-label="Password" autofocus>
+      <button id="go" type="submit">Enter</button>
+    </div>
+    <div class="msg" id="msg" role="alert"></div>
+  </form>
+</div>
+<script>
+const P = {"s": "qOfkBSutQGj+/VAngAhk5w==", "i": "yj74QcA4ODXbBU1m", "n": 600000, "c": "SmzDnjrgnRoKqRWcNLR2oJiVr+CyrRx+AMDPkGazsnzQwZ484+noj5EJ1C4LRfFvDqxdsd/m5ZIUaRscmSxbZX0spgSLNjGsPXdorAZ2+AZlIOnUpS5FsTWz6dK+L56QU+4pJC42M+LJnq+gv1pU4YDDCpVEN9MxV6NpcSVmjfOQrWacYF76Hn28q+h1FEj1jzv6x9rvX4h+iWRLOpmg9vqpcpYXX5p/iLzGxntOTiq7gWf5WjZ9Oo5TunHPcO1l+JAbrbu6gKJqO4ONOAsUx7SHwVWnTxtWN6suZOd/j+8Bu57a3jHNAiPEm38qMJlWK3qujBMYXWD+qJUBb1+vIdWqADhaAV9sq9zdMysvcf/Z3SWydM1dqZMwailWb1lm6JaS9yhKLHYipUzhGqzsYBvXv5aG1ngSCt2c+/N5I8nhiYbVxKX0sUGnLpJjRkB0lKnJtgB+6wQstbLNif73Zrte1xiyOW0p+pGYkj4HGtLHZA8WpVwx7+U4SrGLZ8qjaiuNZtOgIrIInkeaKxh+LzYP6DIgPoUbLSa0DJ6vcYJNyOXnIillMYnyLvFVY3bH7A+vQviX3OCzOJSl6HIDye1rZlSmWEyLHeQ73E6umF8OvxVZp5sjgBn4WgEH2axU0TEu1mJUZB69a/yU1HpVZXSGXaNy6FWIWi9vr1h5RCJrjcU1ZEL2iEGe7Xu3Skz/TXLmzsyXd/eCbUl5RkfvKYO+0gmgEIvgkhfyTU76XAzpZX9Aqg43itNM3dVZ1rJ5LLSCYubcgSNgnHLrQqmChEiUl+Ilezu1KDLcjShk+XpWTSkjX4yY4qfkgjl2SbZ/rXEmCvVkNNgrA9Wt/UBn4sM02LOnYm+h8t/YArGFRZwZC4N6DWYI9K56rR6fFWB8+vm4FtWizWdiI+m4JWFCTjwyuDzT7knpm7d3hxbI+iukZcCKZVZTDe7ftxs2FFoQv8S4t1M7QikC2YqFmEFO8QzmiWpgJJVK3MTHxasSFFP3z586tgHJw6YAnSbUKS+pVNid7CQjBAzSX+hy6TPzOlCm7uQp1B7eTarM2cuKNWwRRmWwUSq+23H7OdkjQh/72lPal2c6m/cXA7b5GVd0Hw=="};
+const d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw = document.getElementById('pw').value, go = document.getElementById('go'),
+        msg = document.getElementById('msg'), row = document.getElementById('row');
+  if (!pw) return;
+  go.disabled = true; msg.textContent = '';
+  try {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:d(P.s), iterations:P.n, hash:'SHA-256'},
+                  base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:d(P.i)}, key, d(P.c));
+    const html = new TextDecoder().decode(pt);
+    document.open(); document.write(html); document.close();
+  } catch (err) {
+    go.disabled = false; msg.textContent = 'Incorrect password';
+    row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake');
+    document.getElementById('pw').select();
+  }
+});
+</script>
+</body>
+</html>
